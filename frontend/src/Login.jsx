@@ -1,26 +1,44 @@
 import { useState } from "react";
 
+const API_URL = "https://auth-project-12ps.onrender.com";
+
 function Login({ switchToSignup }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Please enter email and password");
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const res = await fetch(
-        "https://auth-project-12ps.onrender.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const res = await fetch(`${API_URL}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
       const data = await res.json();
-      alert(data.message);
+
+      if (!res.ok) {
+        alert(data.message || "Login failed ❌");
+        return;
+      }
+
+      alert("Login successful ✅");
+      console.log("Response:", data);
+
     } catch (error) {
-      alert("Backend not connected");
+      alert("Backend not connected ❌ (Render may be sleeping)");
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,13 +65,14 @@ function Login({ switchToSignup }) {
 
         <button
           onClick={handleLogin}
-          className="bg-green-500 text-white w-full p-2 mb-3 rounded"
+          disabled={loading}
+          className="bg-green-500 text-white w-full p-2 mb-3 rounded disabled:opacity-50"
         >
-          Login
+          {loading ? "Logging in..." : "Login"}
         </button>
 
         <button
-          on WebKit={() => switchToSignup()}
+          onClick={switchToSignup}
           className="text-blue-500 underline text-sm"
         >
           Don’t have an account? Sign Up
@@ -64,6 +83,8 @@ function Login({ switchToSignup }) {
 }
 
 export default Login;
+
+
 
 
 

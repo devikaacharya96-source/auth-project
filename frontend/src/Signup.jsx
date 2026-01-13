@@ -1,26 +1,45 @@
 import { useState } from "react";
 
+const API_URL = "https://auth-project-12ps.onrender.com";
+
 function Signup({ switchToLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSignup = async () => {
+    if (!email || !password) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const res = await fetch(
-        "https://auth-project-12ps.onrender.com",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const res = await fetch(`${API_URL}/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
       const data = await res.json();
-      alert(data.message);
+
+      if (!res.ok) {
+        alert(data.message || "Signup failed ❌");
+        return;
+      }
+
+      alert("Signup successful ✅");
+      console.log("Response:", data);
+
+      switchToLogin();
     } catch (error) {
-      alert("Backend not connected");
+      alert("Backend not connected ❌ (Render may be sleeping)");
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -47,9 +66,10 @@ function Signup({ switchToLogin }) {
 
         <button
           onClick={handleSignup}
-          className="bg-blue-500 text-white w-full p-2 mb-3 rounded"
+          disabled={loading}
+          className="bg-blue-500 text-white w-full p-2 mb-3 rounded disabled:opacity-50"
         >
-          Register
+          {loading ? "Registering..." : "Register"}
         </button>
 
         <button
