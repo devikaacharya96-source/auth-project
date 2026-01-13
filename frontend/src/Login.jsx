@@ -6,13 +6,16 @@ function Login({ switchToSignup }) {
 
   const handleLogin = async () => {
     try {
-      const res = await fetch("http://localhost:5000/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const res = await fetch(
+        "https://auth-project-12ps.onrender.com",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       const data = await res.json();
       alert(data.message);
@@ -50,7 +53,7 @@ function Login({ switchToSignup }) {
         </button>
 
         <button
-          onClick={switchToSignup}
+          on WebKit={() => switchToSignup()}
           className="text-blue-500 underline text-sm"
         >
           Don’t have an account? Sign Up
@@ -61,5 +64,7 @@ function Login({ switchToSignup }) {
 }
 
 export default Login;
+
+
 
 
